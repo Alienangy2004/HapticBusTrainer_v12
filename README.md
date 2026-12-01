@@ -1,259 +1,235 @@
 # HapticBus Trainer · Entrenamiento adaptativo para técnicos
-*Capacita · Practica · Soluciona* (antes "DIAGNOS"; la carpeta conserva el nombre `diagnos`)
+*Capacita · Practica · Soluciona*
 
-Área evaluada: **Mantenimiento preventivo del motor diésel**. Son 9 módulos, 18 competencias y 54 preguntas, todo basado en las guías oficiales incluidas en la carpeta `manuales/`.
+Plataforma integral de capacitación técnica e inspección mecánica en 3D, Realidad Virtual (VR), control gestual con dos manos, asistente por voz y retroalimentación háptica mediante Arduino, enfocada en el **mantenimiento preventivo del autobús y motor diésel** (Volvo y Freightliner).
 
-## Cómo correrlo
+---
 
-1. Descomprime el ZIP.
-2. Abre la carpeta `diagnos` y da doble clic en `index.html` (con Chrome o Edge).
+## Tabla de contenidos
 
-No se instala nada. Los manuales se abren directo desde la carpeta, en la página exacta de cada tema. Solo los videos necesitan internet.
+- [1. Alcance académico y evaluación](#1-alcance-académico-y-evaluación)
+- [2. Instalación y arranque rápido](#2-instalación-y-arranque-rápido)
+- [3. Navegación y modos de demostración](#3-navegación-y-modos-de-demostración)
+- [4. Módulo práctico de taller](#4-módulo-práctico-de-taller)
+- [5. Explorador del motor y Autobús 3D (WebGL)](#5-explorador-del-motor-y-autobús-3d-webgl)
+- [6. Control gestual con dos manos (MediaPipe)](#6-control-gestual-con-dos-manos-mediapipe)
+- [7. Modo VR para visor de celular (3DOF)](#7-modo-vr-para-visor-de-celular-3dof)
+- [8. Guante háptico (Arduino + Web Serial)](#8-guante-háptico-arduino--web-serial)
+- [9. Asistente manos libres y narración por voz (Deepgram)](#9-asistente-manos-libres-y-narración-por-voz-deepgram)
+- [10. Selección de herramientas en 3D](#10-selección-de-herramientas-en-3d)
+- [11. Algoritmo adaptativo (Bayesian Knowledge Tracing)](#11-algoritmo-adaptativo-bayesian-knowledge-tracing)
+- [12. Fuentes documentales y módulos del curso](#12-fuentes-documentales-y-módulos-del-curso)
+- [13. Estructura del repositorio](#13-estructura-del-repositorio)
+- [14. Historial de versiones](#14-historial-de-versiones)
 
-> Si algo no carga: en una terminal, dentro de la carpeta `diagnos`, ejecuta `python -m http.server 8000` y abre http://localhost:8000
->
-> **Para el modo VR, el guante y la cámara, lo más confiable es** `python servidor_vr.py` (en lugar de `http.server`): sirve la app en http://localhost:8000 y el visor del celular en https://IP:8443/vr.html.
+---
 
-## Cómo se navega
+## 1. Alcance académico y evaluación
 
-Arriba hay cuatro pestañas, siempre visibles cuando el técnico ya tiene curso:
+- **Área evaluada:** Mantenimiento preventivo del motor diésel y sistemas de autobús.
+- **Estructura curricular:** 9 módulos, 18 competencias y 54 preguntas basadas en los manuales oficiales incluidos en `manuales/`.
+- **Identidad visual:** Diseñada bajo los lineamientos visuales de Volvo Group (paleta institucional `#003057`, tipografía *Noto Sans* con respaldo del sistema, encabezado en dos niveles y tarjetas planas en la sección *TEMA "VOLVO GROUP"* al final de `css/estilos.css`).
 
-| Pestaña | Qué tiene |
-|---|---|
-| **Mi panel** | Barra de etapas (Diagnóstico → Módulos → Prácticas → Examen final → Reporte), la tarjeta **"Tu siguiente paso"** con un solo botón, los 9 módulos en el orden personalizado y el examen final |
-| **Prácticas** | Lo que se evalúa en el taller: el escenario del autobús diésel y la selección de herramientas en 3D |
-| **Aprende 3D** | Material sin calificación: el **Autobús 3D por secciones** con sus guías, el **Explorador del motor** y el **Catálogo de herramientas** en 3D |
-| **Reporte** | Dictamen, estadísticas y descarga del PDF |
+> **Nota sobre uso de marca y certificación:** Este es un proyecto académico desarrollado para reto técnico y no constituye un portal oficial de Volvo Group. Las preguntas y guías fueron redactadas a partir de los manuales incluidos; antes de emplearlas con fines de certificación oficial, deben ser validadas por un especialista y complementadas con el manual específico del modelo de autobús.
 
-Cada pantalla interna muestra dónde estás (Mi panel / Aprende 3D / Explorador del motor) y se puede volver con un clic. Cada módulo tiene un índice de temas y, si aplica, el botón **"Ver las partes en el motor 3D"**.
+---
 
-## Probar rápido
+## 2. Instalación y arranque rápido
 
-- **En cualquier examen**, los botones *Novato / Intermedio / Experto* responden lo que falta automáticamente con ese perfil.
-- **En "Mi panel"**, abre "Modo prueba (para la demostración)" para completar los módulos pendientes simulando un perfil.
-- **"Modo demo: desbloquear"** abre el examen final sin aprobar los 9 módulos.
+### Requisitos previos
+- **Navegador:** Google Chrome o Microsoft Edge actualizado (necesarios para WebGL, micrófono y *Web Serial API* del guante).
+- **Python 3.x** (librería estándar; no requiere paquetes externos para levantar el servidor local). En Windows, asegúrate de marcar *"Add python.exe to PATH"* durante la instalación.
 
-## Volver durante un examen
+### Ejecución estándar y con soporte VR / Guante / Voz
 
-Durante cualquier examen puedes salir con **"Volver a las lecciones y videos del módulo"** (o con cualquier pestaña del menú). El avance se guarda: aparece un aviso **"Tienes un examen en pausa"** con el botón **Continuar examen**, y sigues en la misma pregunta.
+1. Descomprime el repositorio en una carpeta local (por ejemplo `HapticBusTrainer_v12`).
+2. Para **uso completo** (VR en celular, guante háptico por USB y micrófono/voz), ejecuta el servidor local incluido:
+   - **Windows:** doble clic en `INICIAR_VR.bat` (si Windows Defender solicita permisos de firewall en red privada, pulsa **Permitir**).
+   - **macOS:** doble clic en `INICIAR_VR.command`.
+   - **Terminal (cualquier sistema):**
+     ```bash
+     python servidor_vr.py
+     ```
+3. Abre en Chrome o Edge:
+   - **Computadora:** `http://localhost:8000`
+   - **Visor VR en celular:** `https://<IP-DE-TU-PC>:8443/vr.html`
 
-## Módulo práctico (entregable 3 del reto)
+> **Mantén abierta la ventana de consola** mientras uses la aplicación; si se cierra, el servidor se detiene. Si solo deseas revisar el contenido teórico sin VR, micrófono ni guante, puedes abrir `index.html` directamente o usar `python -m http.server 8000`. Los manuales PDF se abren localmente en la página exacta de cada tema; únicamente los videos de referencia y el reconocimiento gestual en la nube requieren conexión a internet.
 
-En la pestaña **Prácticas** está la práctica *Servicio preventivo a autobús diésel con luz de advertencia*. Son 10 pasos de taller (recepción, asegurar el vehículo, códigos de falla, filtro de aire, aceite, filtro, nivel, refrigerante, separador de agua y cierre), todos basados en los manuales y con su fuente y página.
+### Configuración de voz (`js/config.js`)
+Para habilitar la narración neuronal y el reconocimiento de voz con Deepgram, verifica que `js/config.js` contenga tu llave de API:
 
-- En cada paso se elige una acción y se ven la consecuencia, lo correcto y la fuente.
-- Hay **3 pasos críticos de seguridad**. Un error en cualquiera de ellos **detiene la simulación**.
-- Se aprueba con **80 % de pasos correctos y cero errores críticos**.
-- Cada paso alimenta el Knowledge Tracing del tema correspondiente y aparece en el reporte y en el PDF.
-- Si el técnico no tiene aprobada la práctica, el dictamen queda como "con observaciones".
-- **Agregar escenarios** (por ejemplo, autobús eléctrico): añade otro objeto a `PRACTICAS` en `js/practica.js`.
-- **Conectar el simulador de realidad virtual:** se llama a `registrarPracticaExterna("p1", [{ paso: "s2", correcta: true }, ...])` y los resultados se registran en el técnico activo.
+```javascript
+const CONFIG_VOZ = {
+  apiKey: "TU_API_KEY_DE_DEEPGRAM",
+  voz: "aura-2-javier-es" // Opciones: aura-2-javier-es, aura-2-estrella-es, aura-2-luciano-es, aura-2-olivia-es
+};
+```
+*(También puedes actualizarla en caliente desde la interfaz con el botón **Cambiar llave**, el cual la guarda en el `localStorage` del navegador).*
 
-## Control con las dos manos (modo preciso, MediaPipe)
+---
 
-| Pantalla | Mano izquierda | Mano derecha |
-|---|---|---|
-| **Selección de herramientas** | **Pellizca** una herramienta, **mantén** el pellizco, arrástrala a la zona de trabajo y **suelta** | (opcional) Mueve la herramienta tomada y déjala 1 s en la zona |
-| **Explorador del motor** | Apunta y **pellizca** sobre una parte para ver su ficha | **Pellizca y mueve** para girar; **abierta y quieta** desarma, **puño quieto** arma |
-| **Autobús 3D** | **Pellizca** una sección para abrir su guía; dentro, pellizca un componente | **Pellizca y mueve** para girar; **abierta y quieta** divide el autobús (o desarma la sección), **puño quieto** arma |
+## 3. Navegación y modos de demostración
 
-- **Estabilidad (versión actual):**
-  - **Girar es "agarrar":** el modelo solo gira mientras la mano derecha hace el pellizco (como el signo OK), y sigue la posición de la mano desde que pellizcaste. Al soltar se queda exactamente donde lo dejaste, así que mover la mano o abrirla ya no lo gira por accidente.
-  - **Abierta / puño** solo cuentan con la mano **quieta** y sostenidos unos instantes; el puño cerrado no se confunde con un pellizco.
-  - **Filtro One Euro** en las dos manos: quita el temblor cuando la mano está quieta sin agregar retraso al moverla.
-  - **Puntero más estable (izquierda):** se toma de los nudillos (no de la punta del dedo, que se mueve al pellizcar), en una zona más pequeña de la imagen (menos movimiento del brazo), con **imán**: lo resaltado no cambia hasta que el puntero se queda sobre otra parte. Al pellizcar se elige lo resaltado.
-  - En el recuadro de la cámara se ve qué está haciendo cada mano (por ejemplo, "DER: girando").
-  - Ajustes al inicio de la sección de la cámara en `js/inspeccion3d.js`: `GIRO_POR_ANCHO`, `INCLINACION_POR_ALTO`, `ZONA_MUERTA`, `QUIETUD`, `ZONA_PUNTERO`, `CUADROS_IMAN`, `MS_ANTES_PELLIZCO`.
-- Si la cámara confunde las manos, el botón **"Intercambiar izquierda / derecha"** lo corrige y la preferencia se guarda.
-- Sin internet no hay modo preciso. En ese caso, la herramienta se arrastra con el mouse y el motor se gira con el movimiento de la mano o con el mouse.
+Una vez iniciado el curso, la barra superior ofrece cuatro pestañas permanentes:
 
-## Modelo 3D realista (WebGL)
+| Pestaña | Contenido y función |
+| :--- | :--- |
+| **Mi panel** | Barra de progreso (*Diagnóstico → Módulos → Prácticas → Examen final → Reporte*), tarjeta **"Tu siguiente paso"**, los 9 módulos ordenados dinámicamente y el examen final. |
+| **Prácticas** | Evaluaciones aplicadas de taller: el escenario interactivo del autobús diésel, la selección de herramientas en 3D y la prueba/calibración del guante háptico. |
+| **Aprende 3D** | Material de exploración libre sin calificación: **Autobús 3D por secciones**, **Explorador del motor** y **Catálogo de herramientas 3D**. |
+| **Reporte** | Dictamen técnico, estadísticas por competencia, alineación con el estándar de competencia y descarga del certificado/reporte en PDF (`js/reporte-pdf.js`). |
 
-El explorador usa por defecto el **modelo realista** (`engine.glb`), dibujado con WebGL, que aprovecha la tarjeta de video. El botón **"Ver modelo simplificado / realista"** cambia entre los dos, y la preferencia se guarda. Si el navegador no soporta WebGL, se usa el simplificado automáticamente.
+### Pausa de exámenes y atajos para demostración
+- **Guardado automático de exámenes:** Durante cualquier evaluación puedes salir hacia las lecciones o cambiar de pestaña; el avance se conserva y muestra el aviso **"Tienes un examen en pausa"** con el botón **Continuar examen** en la misma pregunta.
+- **Perfiles rápidos en examen:** Los botones *Novato / Intermedio / Experto* contestan automáticamente las preguntas restantes simulando ese nivel técnico.
+- **Modo prueba en Mi panel:** Permite completar módulos pendientes con un perfil simulado y desbloquear el examen final sin cursar los 9 módulos completos (*"Modo demo: desbloquear"*).
 
-- El original pesaba 201 MB y tenía 6.5 millones de triángulos. Se redujo a unos **248 mil triángulos (5 MB, `js/modelo_motor.js`)**. Los scripts de conversión están en `conversion_modelo/`.
-- **Limpieza visual:** la textura original era un mosaico de manchas y sus normales venían invertidas por zonas, por eso al principio se veía "derretido" y manchado. Ahora:
-  - la superficie se suaviza con el algoritmo de Taubin;
-  - los colores son materiales limpios: pintura, hule y aluminio;
-  - la luz usa la normal geométrica de cada triángulo orientada hacia la cámara, con luz principal, luz de relleno y brillo metálico, más una sombra suave en el piso.
-- Requiere WebGL con las extensiones `OES_element_index_uint` y `OES_standard_derivatives`, presentes en prácticamente cualquier navegador actual. Si faltan, se usa el modelo simplificado.
-- El modelo original es **una sola malla**, sin piezas separadas, por eso el desarmado es **aproximado por 7 zonas**: frente (poleas, banda y bomba de agua), tapa de válvulas y culata, cárter, carcasa del volante, costado derecho (tubería del turbo), costado izquierdo y bloque.
-- Sobre el modelo se agregan el filtro de aceite y los tornillos de la unión del turbo, para poder señalarlos como partes.
-- La selección (clic o pellizco) lanza un rayo desde el puntero y busca el triángulo más cercano (~10 ms), también con el motor desarmado.
-- Código: `js/motor_gl.js` (visor WebGL, selección y etiquetas).
+---
 
-## Autobús 3D por secciones (material de aprendizaje)
+## 4. Módulo práctico de taller
 
-En **Aprende 3D → Autobús 3D**. No es examen.
+Ubicado en **Prácticas → Servicio preventivo a autobús diésel con luz de advertencia** (`js/practica.js`).
 
-1. **Vista del autobús completo.** Con la **mano derecha abierta** (o el botón *Separar*) el autobús se divide en sus **9 secciones** con sus nombres; con el **puño** se vuelve a armar.
-2. **Elegir una sección.** Con la **mano izquierda** apunta y **pellizca** una sección (o tócala con el mouse, o elígela en la lista). Se abre su **guía de mantenimiento** debajo del visor.
-3. **Dentro de la sección.** Solo se ve esa sección: la mano abierta la **desarma** y aparecen los **nombres de sus componentes**; al tocar o pellizcar un componente se ve su ficha. El botón *Autobús completo* regresa.
+- Consta de **10 pasos secuenciales de taller**: recepción, aseguramiento del vehículo, lectura de códigos de falla, filtro de aire, drenado de aceite, cambio de filtro, nivel de aceite, refrigerante, separador de agua y cierre.
+- Cada decisión muestra su consecuencia técnica, el procedimiento correcto y la cita exacta al manual.
+- **Reglas de aprobación:** Se aprueba con **$\ge 80\%$ de pasos correctos y cero errores críticos**. Existen **3 pasos críticos de seguridad**; fallar cualquiera de ellos detiene inmediatamente la simulación.
+- **Integración con el perfil:** Cada paso actualiza el *Knowledge Tracing* de su competencia y se refleja en el dictamen final (si no se aprueba, el dictamen queda *"con observaciones"*).
+- **Extensibilidad y API externa:**
+  - Para añadir nuevos escenarios (por ejemplo, autobús eléctrico), agrega un objeto al arreglo `PRACTICAS` en `js/practica.js`.
+  - Para registrar resultados desde un simulador externo, invoca:
+    ```javascript
+    registrarPracticaExterna("p1", [{ paso: "s2", correcta: true }]);
+    ```
 
-| # | Sección | Modelo |
-|---|---|---|
-| 1 | Carrocería de autobús de pasajeros (Volvo 9800) | carroceria.glb |
-| 2 | Tablero digital, volante y selector I-Shift | tablero.glb |
-| 3 | Asientos reclinables de pasajeros | asientos.glb (18 pares en 9 filas) |
-| 4 | Chasis de autobús (Volvo B13R) | chasis.glb |
-| 5 | Puerta neumática de acceso de pasajeros | puerta.glb |
-| 6 | Unidad de aire acondicionado de techo (HVAC) | aire.glb |
-| 7 | Eje motriz y suspensión neumática electrónica | suspension.glb |
-| 8 | Ruedas, rines y llantas | rueda.glb (6 ruedas: delanteras sencillas, traseras dobles) |
-| 9 | Motor diésel trasero | el modelo del motor; abre el Explorador del motor |
+---
 
-- **Guías:** cada paso indica su fuente (manual y página, con enlace al PDF). Los manuales incluidos son de **camión**; los pasos que no vienen en ellos (por ejemplo, I-Shift, puerta neumática del autobús, anclaje de asientos) están marcados como *recomendación general · validar con el manual del fabricante del autobús*.
-- **Avance:** botón "Marcar guía como revisada" (cuenta "guías revisadas X de 9") y componentes revisados por sección.
-- **Calidad visual:** cada modelo tiene dos versiones: una de **alta calidad** (hasta 90 mil triángulos) para ver una sección y una **ligera** para el autobús completo. Se redujeron con QEM (conserva la forma), con normales suaves, **oclusión ambiental** (sombras en huecos y uniones), rugosidad y metal de la textura PBR del modelo e iluminación física con mapeo de tonos ACES. El motor también tiene ahora oclusión ambiental.
-- **Modelos:** los 8 `.glb` venían cada uno como **una sola malla**, por eso los componentes se separan por **zonas** (reglas de posición en `conversion_modelo/convertir_bus.py`), igual que el motor. Se redujeron de 2 millones de triángulos en total (`js/modelos_bus/*.js`, ~17 MB) y se cargan solo al abrir el autobús o la sección.
-- **Código:** `js/bus_contenido.js` (secciones, componentes, guías, cómo se arma el autobús y hacia dónde se separa cada sección), `js/bus_gl.js` (visor WebGL con selección por color en la tarjeta de video).
-- **Ajustes:** posición y escala de cada pieza en `INSTANCIAS_BUS`; separación en `EXPLOSION_BUS`; separación de los componentes en `comps[].off` / `spr`.
-- **Rendimiento:** con tarjeta de video es fluido. En equipos sin aceleración por hardware puede ir lento, sobre todo la vista completa (≈ 250 mil triángulos dibujados en la vista completa).
+## 5. Explorador del motor y Autobús 3D (WebGL)
 
-## Modo VR (visor de celular tipo Cardboard / VR3)
+Ambos visores operan sobre WebGL nativo con mapeo de tonos ACES, iluminación física y oclusión ambiental (*Ambient Occlusion*) precalculada mediante los scripts de `conversion_modelo/`.
 
-El autobús 3D se puede ver **en un visor de celular de 3DOF** (giroscopio, sin controles 6DOF), y se sigue **controlando con las manos frente a la cámara de la computadora**, como en la versión normal.
+### Explorador del motor (`js/motor_gl.js` + `js/modelo_motor.js`)
+- **Optimización de malla:** El modelo original de `engine.glb` (201 MB y 6.5 millones de triángulos) fue reducido a **~248,000 triángulos (5 MB)** con suavizado de Taubin para eliminar artefactos de normales invertidas y texturas manchadas. Incluye modo de respaldo simplificado si el equipo carece de las extensiones `OES_element_index_uint` y `OES_standard_derivatives`.
+- **Despiece por 7 zonas:** Frente (poleas, banda y bomba de agua), tapa de válvulas y culata, cárter, carcasa del volante, costado derecho (tubería del turbo), costado izquierdo y bloque, además de elementos agregados como el filtro de aceite y los tornillos de unión del turbo.
+- **Selección y fichas:** Lanza un rayo desde el puntero (~10 ms) para identificar el triángulo más cercano incluso con el motor desarmado. Para agregar piezas nuevas, edita `construirMotor()`, `COMPONENTES_3D` y `PARTES_INFO` en `js/inspeccion3d.js`.
 
-**Cómo se usa**
-1. En la carpeta `diagnos` da **doble clic en `INICIAR_VR.bat`** (Windows) o `INICIAR_VR.command` (Mac); equivale a ejecutar `python servidor_vr.py`. Se abre una ventana negra: **déjala abierta** (si la cierras, `localhost:8000` deja de abrir). Si Windows pregunta por el firewall, pulsa **Permitir**. Requiere Python instalado (python.org, con "Add python.exe to PATH").
-2. En la **computadora** abre `http://localhost:8000` → Aprende 3D → Autobús 3D → activa la **cámara** → botón **Modo VR**. Aparece la liga y un **código QR**.
-3. En el **celular** (misma red Wi-Fi) escanea el QR o abre `https://IP-DE-LA-PC:8443/vr.html`. Como el certificado es local, el navegador avisa: *Configuración avanzada → Continuar*. Pulsa **Entrar al visor**, pon el celular en horizontal y en el visor.
-4. Listo:
-   - **Cabeza:** mira alrededor (giroscopio). El punto blanco del centro es la **mira**.
-   - **Mano derecha** (cámara de la PC): pellizca y mueve para **girar** el modelo; abierta lo **separa**; puño lo **arma**; pellizca y **acerca o aleja la mano de la cámara** para hacer zoom.
-   - **Mano izquierda:** pellizca para **elegir lo que estás mirando** (abre la sección o la ficha del componente, con voz). Pellizca mirando al vacío para **volver al autobús**.
-   - **Guante háptico:** si está conectado a la PC, vibra al elegir.
-   - **Sin computadora:** sostén la mirada 2 segundos o toca la pantalla (botón del visor) para elegir; las secciones se separan solas.
-   - **Recentrar:** dos dedos sobre la pantalla, o el botón *Recentrar visor* en la PC.
+### Autobús 3D por secciones (`js/bus_gl.js` + `js/bus_contenido.js`)
+Divide el vehículo en **9 subsistemas independientes**, cada uno con su versión ligera para vista completa (`*_lod.js`) y versión de alta calidad (hasta 90,000 triángulos) al inspeccionar la sección individualmente:
 
-**Qué ve el público:** la pantalla de la computadora **refleja** lo que hace la persona con el visor (sección abierta, componente elegido, lo que está mirando y la guía de mantenimiento), ideal para proyectar durante la presentación. Con el visor conectado, la **voz** suena en el celular.
+| # | Sección | Archivo fuente | Detalle técnico |
+| :---: | :--- | :--- | :--- |
+| 1 | Carrocería de pasajeros (Volvo 9800) | `carroceria.js` / `_lod.js` | Renderizada con su textura real UV (`convertir_textura.py`) para preservar ventanas, faros, parrilla y franjas sin sangrado de vértices. |
+| 2 | Tablero digital, volante y selector I-Shift | `tablero.js` / `_lod.js` | Instrumentación y controles de cabina. |
+| 3 | Asientos reclinables de pasajeros | `asientos.js` / `_lod.js` | 18 pares distribuidos en 9 filas alineadas al pasillo. |
+| 4 | Chasis de autobús (Volvo B13R) | `chasis.js` / `_lod.js` | Estructura portante y largueros. |
+| 5 | Puerta neumática de acceso | `puerta.js` / `_lod.js` | Mecanismo de apertura y cilindro neumático. |
+| 6 | Unidad de aire acondicionado (HVAC) | `aire.js` / `_lod.js` | Módulo de climatización en techo. |
+| 7 | Eje motriz y suspensión neumática | `suspension.js` / `_lod.js` | Bolsas de aire, amortiguadores y diferencial. |
+| 8 | Ruedas, rines y llantas | `rueda.js` / `_lod.js` | 6 ruedas (delanteras sencillas, traseras dobles). |
+| 9 | Motor diésel trasero | `modelo_motor.js` / `motor_lod.js` | Enlaza directamente con el Explorador del motor. |
 
-**Detalles técnicos**
-- Imagen estéreo lado a lado (un ojo por mitad, separación de 64 mm, campo de visión de 80°), con la misma calidad de modelos que la versión normal. El motor se ve como la sección 9 con su versión ligera.
-- No usa WebXR a propósito: el modo estéreo propio funciona igual en Android y en iPhone con cualquier visor de celular (el soporte de WebXR para visores Cardboard en los navegadores de celular es irregular).
-- El celular necesita **HTTPS** para leer el giroscopio; por eso `servidor_vr.py` sirve también en el puerto 8443 con un certificado autofirmado (`vr_cert/`, solo para uso local).
-- Comunicación: la PC manda giro, desarmado y eventos (pellizco) cada 50 ms; el visor consulta cada 60 ms y avisa en qué sección está y qué mira. Todo pasa por `servidor_vr.py` dentro de la red local; nada sale a internet.
-- Código: `vr.html` + `js/vr.js` (visor), `js/vr_pc.js` (lado PC), `js/bus_gl.js` (`dibujarVR`, `elegirVR`), `js/qr.js` (código QR), `servidor_vr.py`.
+- Los parámetros de armado y explosión se configuran en `INSTANCIAS_BUS`, `EXPLOSION_BUS` y `comps[].off` / `spr` dentro de `js/bus_contenido.js`.
 
-## Versión 8: VR + lógica del guante del equipo + control más fácil
+---
 
-- **Arduino:** se usa el programa y la conexión del compañero (`arduino/Guante_VR/Guante_VR.ino`, `js/guante.js`): pulso solo en los **motores 3 y 5** al pellizcar (`PULSO_MOTORES`), **vibración continua** mientras el modelo está muy acercado (zoom > 1.3) o mientras cargas una herramienta, y el guante **deja de vibrar** al cambiar de pantalla, al elegir o al soltar.
-- **VR:** todo lo que haces con las manos se ve **al mismo tiempo en la computadora y en el visor** (girar, separar, armar, acercar).
-- **Control más fácil (mano derecha):**
-  - **Girar:** pellizca y mueve; necesitas mover menos el brazo que antes (`GIRO_POR_ANCHO` 4.6, `INCLINACION_POR_ALTO` 3.2).
-  - **Separar / desarmar:** abre la mano. Ya no hace falta tenerla perfectamente quieta: basta con no alejarla más de ~5 % de la imagen de donde la abriste (`QUIETUD`), y responde más rápido (`CUADROS_GESTO` 5, `PASO_DESARME`).
-  - **Acercar / alejar:** **pellizca y acerca la mano a la cámara** para acercar, o **aléjala** para alejar (después de un cambio de ~10 % en el tamaño de la mano, `ZONA_MUERTA_ZOOM`). La mano abierta ya **no** hace zoom: subirla o bajarla causaba el "zoom raro" cuando la mano se movía sola. También funcionan la rueda del mouse y los botones.
-  - **Pellizco ≠ puño ≠ abierta:** en el pellizco la punta del índice queda estirada hacia el pulgar (`INDICE_PELLIZCO`); en el puño queda metida en la palma junto con los demás dedos (`INDICE_PUNO`); la mano abierta exige los cinco dedos extendidos y el pulgar separado. Durante ~0.45 s antes y después de pellizcar se ignoran abierta y puño (`PAUSA_TRAS_PELLIZCO`), y si un gesto se disparó justo antes de un pellizco se deshace.
-  - **Armar:** puño.
-- **Abrir y cerrar:** basta con abrir la mano un instante para que el modelo se **separe completo** (y el puño lo **arma completo**), con una animación suave de ~1.3 s que va igual en cualquier computadora (constante 0.38 de la animación en `js/inspeccion3d.js`). Al separar, la cámara casi no se aleja y las piezas se separan menos, para apreciar mejor los componentes. Para dejarlo a medias usa el deslizador.
-- **Mano izquierda, más fácil de elegir:**
-  - El puntero recorre la **mitad izquierda** de la imagen de la cámara, donde está naturalmente tu mano izquierda (`ZONA_PUNTERO`); la derecha usa la mitad derecha (`ZONA_PUNTERO_DER`).
-  - **Imán:** si el puntero queda cerca de una pieza pequeña (una llanta, el chasis), la resalta aunque no esté exactamente encima (`RADIO_MANO`, 34 px).
-  - **Las etiquetas también se pueden señalar:** apunta al nombre ("8. Ruedas y llantas", "4. Chasis") y pellizca.
-  - Pellizcar elige siempre lo que está resaltado en morado.
+## 6. Control gestual con dos manos (MediaPipe)
 
-## Versión 12: logotipo HapticBus Trainer y autobús con textura
+El seguimiento óptico funciona mediante MediaPipe descargado desde jsDelivr al activar la cámara (el video se procesa localmente en memoria y nunca se almacena ni envía). Si no hay conexión a internet, la aplicación opera normalmente con mouse.
 
-- **Nombre y logotipo del proyecto:** en el encabezado va el logotipo de Volvo y, a su lado, el emblema de HapticBus Trainer (guante + autobús) con el nombre; en la portada, el logotipo completo. También cambia el nombre en el título de la pestaña, el pie, el reporte PDF, el visor VR y el asistente de voz ("Pregúntale a HapticBus"; la palabra clave opcional es "HapticBus" y sigue entendiendo "Diagnos"). Archivos en `img/` (`hapticbus.jpg`, `hapticbus_emblema.png`, `favicon.png`).
-- **Carrocería con su textura real:** antes el color de la textura se pasaba a cada vértice y, como la carrocería tiene pocos vértices, el negro de las ventanas se corría sobre la lámina (manchas). Ahora se dibuja con la textura original (ventanas, franjas grises, faros, parrilla, compuertas y luces laterales). Script: `conversion_modelo/convertir_textura.py`; el visor (`js/bus_gl.js`) usa la textura cuando el modelo la trae y, si no, el color por vértice como antes.
-- **Asientos dentro de la carrocería:** se acercaron al pasillo (antes se salían por los costados).
+| Pantalla | Mano izquierda (Selección) | Mano derecha (Manipulación) |
+| :--- | :--- | :--- |
+| **Selección de herramientas** | **Pellizca** una herramienta, mantén el pellizco, arrástrala a la zona de trabajo y **suelta**. | *(Opcional)* Mueve la herramienta tomada y déjala 1 s en la zona. |
+| **Explorador del motor** | Apunta con el cursor y **pellizca** sobre una pieza o etiqueta para abrir su ficha. | **Pellizca y mueve** para rotar; **pellizca y acerca/aleja** la mano para zoom; **mano abierta** desarma; **puño** arma. |
+| **Autobús 3D** | **Pellizca** una sección (o su etiqueta) para abrir su guía; dentro, pellizca un componente. | **Pellizca y mueve** para rotar; **pellizca y acerca/aleja** para zoom; **mano abierta** separa; **puño** arma. |
 
-## Versión 11: diseño al estilo Volvo Group
+### Mecanismos de estabilidad y calibración (`js/inspeccion3d.js`)
+- **Filtro One Euro:** Elimina el temblor natural de la mano en reposo sin introducir latencia al moverla rápido.
+- **Puntero anclado a nudillos e imán:** El cursor izquierdo se calcula desde los nudillos (evitando el desplazamiento al cerrar el índice y pulgar) sobre la mitad izquierda de la cámara (`ZONA_PUNTERO`), aplicando un radio magnético (`RADIO_MANO`, 34 px) y retención de cuadros (`CUADROS_IMAN`) para facilitar el apuntado a piezas pequeñas.
+- **Separación estricta de gestos:** Distingue entre pellizco (`INDICE_PELLIZCO`), puño cerrado (`INDICE_PUNO`) y mano abierta (5 dedos extendidos), bloqueando detecciones cruzadas durante ~0.45 s alrededor de cada pellizco (`PAUSA_TRAS_PELLIZCO`).
+- **Inversión de cámara:** Si la webcam entrega imagen espejo invertida, el botón **"Intercambiar izquierda / derecha"** corrige la asignación y guarda la preferencia.
 
-La interfaz se adaptó al estilo visual de volvogroup.com y del Volvo Group Design System:
-- Paleta: blanco, texto casi negro, azul marino de marca (#003057) y grises neutros.
-- Tipografía **Noto Sans** (es el respaldo oficial de Volvo Novum, que es exclusiva de Volvo). Se carga de Google Fonts; sin internet usa la fuente del sistema.
-- Encabezado en dos niveles (franja marino + barra blanca con navegación subrayada), portada con titular grande y "Datos sobre DIAGNOS" en números grandes, tarjetas planas con esquinas casi rectas y pie de página oscuro.
-- Encabezado como el de volvogroup.com: fondo blanco, enlaces pequeños grises arriba a la derecha, logotipo de Volvo (`img/volvo.png`, proporcionado por el equipo) junto a "DIAGNOS" y el menú a su lado; el elemento activo lleva un bloque gris claro.
-- Portada con mosaicos de imagen y texto blanco (imágenes tomadas de los propios modelos 3D de la app en `img/`) y un mosaico gris azulado de "Novedad".
-- El pie indica que es un proyecto académico para el reto y no un sitio oficial de Volvo Group. Confirmen con Volvo que pueden usar su logotipo en la presentación.
-- Todo el tema está al final de `css/estilos.css` (sección *TEMA "VOLVO GROUP"*): se puede ajustar o quitar sin tocar lo demás.
+---
 
-## Versión 10: pregúntale a DIAGNOS (manos libres, solo con la voz)
+## 7. Modo VR para visor de celular (3DOF)
 
-En el autobús 3D, en cualquier sección y en el motor, el técnico puede **preguntar en voz alta** y DIAGNOS contesta con voz y **muestra la pieza** en el modelo (abre su sección, la selecciona y desarma si hace falta).
+Permite visualizar el Autobús 3D en cualquier visor económico de celular (tipo Cardboard / VR3) con seguimiento de cabeza por giroscopio, mientras el usuario o instructor controla el modelo frente a la cámara de la computadora y el público observa en pantalla espejo.
 
-1. Abre el autobús 3D y presiona **Activar preguntas por voz** (o la tecla **M**). El navegador pide permiso del micrófono.
-2. Pregunta normalmente, sin tocar nada:
-   - *¿Para qué sirve el diferencial?* · *¿Qué es esto?* (la pieza seleccionada)
-   - *¿Cómo se revisan las llantas?* · *¿Cuál es el torque de los birlos?* · *¿Cada cuándo se revisa el aceite del motor?*
-   - *¿Qué herramientas necesito?* · *¿Qué cuidados de seguridad hay?* · *¿Qué componentes tiene?*
-   - *¿Por qué suena un siseo en la puerta?* · *¿Con qué presión dejan de funcionar los interruptores neumáticos?*
-   - Comandos: *Desarma* · *Arma* · *Muéstrame el turbo* · *Abre la puerta neumática* · *Gira a la derecha* · *Acércalo* · *Regresa al autobús* · *Silencio* · *Repite*
-3. Las últimas preguntas y respuestas se ven en el panel, con la **fuente** (manual y página) cuando la hay.
+1. Inicia `servidor_vr.py` (`INICIAR_VR.bat` o `INICIAR_VR.command`).
+2. En la PC, abre `http://localhost:8000` → **Aprende 3D → Autobús 3D** → activa la **cámara** → pulsa **Modo VR**.
+3. En el celular (conectado a la misma red Wi-Fi), escanea el **código QR** generado por `js/qr.js` o entra a `https://<IP-DE-LA-PC>:8443/vr.html`.
+4. Acepta la advertencia del certificado autofirmado local (*Configuración avanzada → Continuar*), pulsa **Entrar al visor** y coloca el teléfono en horizontal.
 
-Cómo funciona:
-- **Oído:** reconocimiento de voz en vivo de **Deepgram** (`wss://api.deepgram.com/v1/listen`, modelo nova-2 en español), con la misma llave de `js/config.js`. Si la llave no tiene permiso de reconocimiento de voz o no hay conexión con Deepgram, usa el reconocimiento de voz del navegador (Chrome / Edge, requiere internet). El panel indica cuál se está usando.
-- **Respuestas:** salen **solo del contenido de la app** (fichas de cada pieza, guías de mantenimiento con sus páginas de los manuales, seguridad y herramientas de cada sección). No hay una IA que invente: si algo no está en las guías, lo dice. Primero busca el dato exacto que se preguntó (por ejemplo "siseo" → cilindro de la puerta) y si no, describe la pieza.
-- **No se responde a sí mismo:** no escucha mientras habla, e ignora lo que oiga igual a su última respuesta (eco de las bocinas). Mientras habla, "silencio" o "alto" lo callan.
-- **Lugares con ruido (stand):** activa *Solo responder si digo "Diagnos"*: entonces se pregunta "Diagnos, ¿qué es el chasis?" (o se dice "Diagnos", contesta "Te escucho" y la siguiente frase cuenta). Sin esa opción, las frases que no tienen que ver con el autobús se ignoran.
-- **Con el visor VR conectado**, la respuesta se escucha en el celular.
-- El micrófono se apaga al salir del explorador. El audio no se guarda.
-- Para agregar nombres como los dicen en el taller, edita `ALIAS_SECCION`, `ALIAS_COMP` y `ALIAS_MOTOR` al inicio de `js/asistente.js`.
-- Usa la página desde `INICIAR_VR` / `servidor_vr.py` (http://localhost:8000): el micrófono del navegador requiere una dirección segura o localhost.
+### Arquitectura técnica del modo VR
+- **Estereoscopía nativa sin WebXR:** `vr.html` y `js/vr.js` renderizan dos vistas lado a lado (separación interpupilar de 64 mm, FOV de $80^\circ$), garantizando compatibilidad uniforme tanto en iOS (Safari) como en Android (Chrome) sin depender del soporte irregular de WebXR en navegadores móviles.
+- **HTTPS local (`vr_cert/`):** Los navegadores móviles bloquean la lectura del giroscopio en contextos HTTP no seguros; por ello `servidor_vr.py` levanta simultáneamente HTTP en el puerto `8000` y HTTPS en el puerto `8443` usando `vr_cert/certificado.pem` y `vr_cert/llave.pem`.
+- **Sincronización en red local:** `js/vr_pc.js` envía estado de rotación, explosión y eventos cada 50 ms al servidor local, mientras el visor consulta cada 60 ms y devuelve hacia dónde apunta la mira central (permite seleccionar mirando 2 segundos si no hay PC). El audio de voz se redirige al celular cuando el visor está enlazado.
 
-## Guante háptico (Arduino · proyecto Guante VR)
+---
 
-Integra el guante del equipo: Arduino con **2 sensores ultrasónicos HC-SR04** y **5 motores de vibración**, conectado por USB con **Web Serial**.
+## 8. Guante háptico (Arduino + Web Serial)
 
-- **Conectar:** botón **"Conectar guante"** del encabezado (o en Prácticas → Guante háptico) y elige el puerto. La conexión sigue activa en todas las pantallas. Requiere Chrome o Edge en computadora; cierra el Monitor Serial del IDE. Si el navegador no deja usar el puerto con el archivo abierto con doble clic, usa el servidor local (`python -m http.server 8000` y abre `http://localhost:8000`).
-- **Prácticas → Guante háptico** (las dos modalidades originales):
-  - **Selecciona figura:** eliges izquierda o derecha y pasas la mano frente al sensor (< 15 cm). Muestra CORRECTO / INCORRECTO y cuenta los aciertos. Hay botones para simularlo sin guante.
-  - **Vibración libre:** VIBRAR / NO VIBRAR enciende o apaga los cinco motores.
-- **Dentro de DIAGNOS** (programa nuevo del Arduino):
-  - El guante **vibra** al elegir una parte o componente, al abrir una sección del autobús, al agarrar con la mano derecha para girar, al tomar una herramienta, y con patrones distintos para **acierto** (vibración larga) y **error** (tres cortas) en la práctica de herramientas y en el escenario del autobús.
-  - Los **sensores sirven de botones** en los exploradores 3D: mano frente al sensor **izquierdo = armar**, **derecho = desarmar**.
-- **Programa del Arduino:** `arduino/Guante_VR/Guante_VR.ino`. Es el del compañero con comandos nuevos y **compatible con el original** (`JUEGO`, `LIBRE_ON`, `LIBRE_OFF` funcionan igual). Nuevos: `HAPTICO` (motores solo con pulsos y sensores como botones), `PULSO,ms,intensidad` y `PING`. Si el Arduino tiene el programa original, las dos modalidades funcionan, pero no los pulsos ni los botones: la app lo avisa ("carga el .ino nuevo").
-- **Conexiones:** sensor izquierdo TRIG D13 / ECHO D12; sensor derecho TRIG D11 / ECHO D8; motores D3, D5, D6, D9, D10 (PWM). Serial a 9600 baudios.
-- ⚠ **No conectes los motores directo a los pines:** cada motor necesita su etapa de potencia (MOSFET lógico o transistor), resistencia de compuerta y diodo de protección, con fuente propia y GND común con el Arduino.
-- **Código:** `js/guante.js` (conexión serial, comandos y patrones de vibración), `js/guante_vista.js` (pantalla del guante).
+Integra el guante físico desarrollado por el equipo mediante comunicación serial USB a **9600 baudios** (`arduino/Guante_VR/Guante_VR.ino` y `js/guante.js`).
 
-## Voz: narración de cada parte (Deepgram)
+### Hardware y conexión de pines
+- **Sensores ultrasónicos HC-SR04:**
+  - Sensor izquierdo (armar modelo): `TRIG -> D13`, `ECHO -> D12`
+  - Sensor derecho (desarmar modelo): `TRIG -> D11`, `ECHO -> D8`
+- **Actuadores de vibración (5 canales PWM):** Pines `D3`, `D5`, `D6`, `D9` y `D10`.
 
-En los exploradores 3D (autobús, secciones y motor), al **elegir un componente** (clic, lista o pellizco) la app lo **lee en voz alta**: qué es, qué hace y, si la guía lo menciona, qué se revisa en el mantenimiento. Al abrir una sección narra su resumen. El texto sale de las fichas y guías de la app (basadas en los manuales), no de una IA que invente.
+> **Advertencia eléctrica:** **Nunca conectes los motores de vibración directamente a los pines del Arduino.** Cada motor debe alimentarse desde una fuente externa de 5 V con GND común al microcontrolador, conmutado mediante un MOSFET canal N de nivel lógico (o transistor NPN), resistencia de compuerta/base y un diodo *flyback* (`1N4007`) en paralelo al motor.
 
-- **Proveedor:** Deepgram Aura-2, voz en español de México (Javier por defecto; también Estrella, Luciano u Olivia en el selector "Voz").
-- **Cómo se conecta:** por WebSocket (`wss://api.deepgram.com/v1/speak`), porque la API REST de Deepgram no acepta llamadas desde el navegador. El audio empieza a sonar mientras llega.
-- **La llave** está en `js/config.js` (`CONFIG_VOZ.apiKey`). También se puede cambiar desde la app con el botón **Cambiar llave** (se guarda solo en ese navegador).
-- **Sin internet o si la llave falla:** se usa automáticamente la voz del propio navegador, para que la demostración no se caiga.
-- **Práctica de selección de herramientas:** la voz **lee cada tarea** al presentarla y, al dejar la herramienta en la zona de trabajo, dice **"¡Correcto!"** o **"Incorrecto"** (con la herramienta correcta y la explicación del manual). Al final dice cuántas acertaste. En el modo prueba (simulación) no habla.
-- Controles: casilla para activar o desactivar la voz, **Detener** y **Escuchar** (repite la ficha). En las herramientas, **Escuchar tarea / Escuchar resultado**.
-- ⚠ **Seguridad:** la llave queda visible para cualquiera que abra los archivos de la página. Úsala solo para la demostración, con permisos limitados, y **revócala o cámbiala al terminar** (en el panel de Deepgram). No subas `js/config.js` con la llave a un repositorio público.
+### Protocolo y modos de operación
+1. Carga `arduino/Guante_VR/Guante_VR.ino` en la placa y cierra el Monitor Serial del IDE de Arduino.
+2. En la aplicación web, pulsa **"Conectar guante"** en el encabezado y selecciona el puerto COM/tty correspondiente.
+3. **Eventos hápticos automáticos (`HAPTICO`):**
+   - **Pulso de contacto:** activa los motores `D3` y `D5` al pellizcar o elegir una pieza.
+   - **Vibración continua:** se activa cuando el zoom supera $1.3\times$ o mientras se sostiene una herramienta en 3D, deteniéndose al soltar o cambiar de pantalla.
+   - **Patrones de evaluación:** vibración larga en acierto y tres pulsos cortos en error durante las prácticas.
+4. **Compatibilidad retroactiva:** El firmware soporta tanto los comandos originales de calibración (`JUEGO`, `LIBRE_ON`, `LIBRE_OFF` disponibles en *Prácticas → Guante háptico*) como los comandos extendidos (`HAPTICO`, `PULSO,ms,intensidad`, `PING`).
 
-## Explorador del motor (material de aprendizaje)
+---
 
-En **Aprende 3D → Explorador del motor**. No es examen y no cuenta para la calificación ni el dictamen.
+## 9. Asistente manos libres y narración por voz (Deepgram)
 
-- **Armar y desarmar:** deslizador, botones **Armar / Desarmar** (con animación) o la mano derecha (abierta desarma, puño arma). Cada parte se separa en su dirección.
-- **Nombres:** casilla "Mostrar nombres de las partes" (activada por defecto).
-- **Ficha de cada parte:** al tocarla en el modelo, en la lista o con un pellizco, se muestra qué es, para qué sirve, la fuente del manual y los botones a los **módulos donde se estudia**.
-- **Avance:** contador "revisadas X de N"; las partes ya vistas se marcan en verde.
-- Las fichas están en `PARTES_INFO` (`js/inspeccion3d.js`). Para agregar una parte: su geometría en `construirMotor()`, su nombre en `COMPONENTES_3D` y su ficha en `PARTES_INFO`.
-- **Estabilidad de la mano** (inicio de la sección de la cámara en `js/inspeccion3d.js`): `GANANCIA_GIRO`, `GANANCIA_INCLINACION`, `ZONA_MUERTA`, `SUAVIZADO`, `GIRO_MAX_CUADRO`. El desarmado con la mano es gradual: el gesto se sostiene `CUADROS_GESTO` cuadros y avanza `ZOOM_PASO` por cuadro.
-- El modo preciso descarga MediaPipe desde jsDelivr al activar la cámara. La imagen no se guarda ni se envía.
+- **Narración automática (`js/voz.js`):** Al seleccionar cualquier componente en el autobús, el motor o las herramientas, la aplicación sintetiza su descripción y puntos de revisión mediante **Deepgram Aura-2** vía WebSocket (`wss://api.deepgram.com/v1/speak`). Si no hay internet o la llave falla, conmuta automáticamente a la síntesis de voz nativa del navegador (*Web Speech API*).
+- **Asistente conversacional (`js/asistente.js`):** Activable con el botón **Activar preguntas por voz** o la tecla **`M`** dentro de los exploradores 3D.
+  - **Reconocimiento en vivo:** Emplea Deepgram `nova-2` en español (`wss://api.deepgram.com/v1/listen`) con respaldo al reconocimiento del navegador.
+  - **Respuestas estrictamente documentales:** No utiliza modelos generativos abiertos; responde exclusivamente extrayendo datos de las fichas técnicas, guías de mantenimiento, seguridad y herramientas cargadas en la aplicación, citando manual y página.
+  - **Control de escena por voz:** Ejecuta comandos como *"Desarma"*, *"Arma"*, *"Muéstrame el turbo"*, *"Abre la puerta neumática"*, *"Gira a la derecha"*, *"Acércalo"*, *"Regresa al autobús"*, *"Silencio"* o *"Repite"*.
+  - **Filtro anti-eco y modo stand:** Pausa la escucha mientras reproduce audio para evitar retroalimentación por bocinas y ofrece el modo de palabra clave (*"HapticBus..."* o *"Diagnos..."*) para entornos ruidosos. Los sinónimos de taller se personalizan en `ALIAS_SECCION`, `ALIAS_COMP` y `ALIAS_MOTOR` al inicio de `js/asistente.js`.
 
-## Selección de herramientas (herramientas en 3D)
+> **Seguridad de credenciales:** Al ejecutarse íntegramente en el navegador, la llave configurada en `js/config.js` es visible en el código cliente. Utiliza una llave con permisos restringidos para demostraciones y **revócala al finalizar**; nunca subas llaves activas a repositorios públicos.
 
-En la pestaña **Prácticas** está **Elige la herramienta correcta**. Por sesión salen 5 tareas al azar, de 10 basadas en los manuales, y cada una muestra 6 herramientas **modeladas en 3D que giran**. Se toma la herramienta (pellizco con la izquierda o arrastrando con el mouse), se lleva a la **zona de trabajo** y se deja ahí 1 segundo. El sistema indica si es **correcta o incorrecta**, con la explicación y la fuente. Se aprueba con 80 %, y el resultado va al Knowledge Tracing, al reporte y al dictamen.
+---
 
-- Las 16 herramientas se construyen con primitivas 3D (cajas, cilindros, anillos y tubos curvos) en `js/herr3d.js` y se dibujan sin librerías. Para agregar una herramienta: su entrada en `HERRAMIENTAS` (`js/herramientas.js`) y su función de modelo en `MODELOS_HERR`.
-- **Catálogo de herramientas** (Aprende 3D): las 16 herramientas en 3D con la tarea donde se usa cada una y su fuente.
+## 10. Selección de herramientas en 3D
 
-## Fuentes del contenido (carpeta manuales/)
+- **Práctica evaluada (`js/herramientas.js`):** Presenta 5 tareas aleatorias (de un banco de 10 basadas en los manuales) mostrando 6 herramientas 3D giratorias por tarea. El técnico debe tomar la herramienta adecuada mediante pellizco izquierdo o arrastre con mouse y mantenerla 1 segundo en la zona de trabajo. Aprobación con $\ge 80\%$.
+- **Catálogo 3D (`js/herr3d.js`):** Contiene 16 herramientas construidas proceduralmente mediante primitivas geométricas (cilindros, cajas, anillos y tubos curvos) sin librerías externas, vinculadas a su caso de uso y referencia documental.
 
-| Archivo | Documento |
-|---|---|
-| `Volvo_VN_VHD_Grupo17_Mantenimiento_Preventivo.pdf` | Manual de Servicio Volvo VN/VHD, Grupo 17, Servicio Básico (PV776-TSP188821) |
-| `Freightliner_108SD_114SD_Manual_de_Mantenimiento.pdf` | Manual de mantenimiento 108SD y 114SD (STI-496-7.es) |
-| `CCDET_Mantenimiento_Preventivo_Camiones_Pesados.pdf` | CCDET, Mantenimiento Preventivo para Camiones Pesados |
+---
+
+## 11. Algoritmo adaptativo (Bayesian Knowledge Tracing)
+
+Implementado en `js/motor.js`, calcula la probabilidad de dominio $P(L)$ por cada una de las 18 competencias (partiendo de un conocimiento previo inicial $P(L_0) = 0.25$).
+
+- Incorpora el **nivel de seguridad declarada** por el técnico al responder: fallar una pregunta declarando alta seguridad penaliza y eleva la prioridad de esa competencia por exceso de confianza.
+- Recalcula dinámicamente después de cada evaluación tanto el **orden de estudio** de los 9 módulos como el **nivel del curso asignado** (*Intensivo*, *Estándar* o *Repaso rápido*) según los umbrales definidos en `CONFIG` y `UMBRAL`.
+
+---
+
+## 12. Fuentes documentales y módulos del curso
+
+Todos los documentos de referencia se encuentran en `manuales/` (las citas indican el número de página real del archivo PDF):
+
+| Archivo en `manuales/` | Documento técnico |
+| :--- | :--- |
+| `Volvo_VN_VHD_Grupo17_Mantenimiento_Preventivo.pdf` | Manual de Servicio Volvo VN/VHD, Grupo 17, Servicio Básico (`PV776-TSP188821`) |
+| `Freightliner_108SD_114SD_Manual_de_Mantenimiento.pdf` | Manual de mantenimiento Freightliner 108SD y 114SD (`STI-496-7.es`) |
+| `CCDET_Mantenimiento_Preventivo_Camiones_Pesados.pdf` | CCDET, Mantenimiento Preventivo para Camiones Pesados (incluye enlaces oficiales a videos) |
 | `Estandar_Competencia_Ingeniero_Experto_Diesel.docx` | Estándar de competencia: perfil de Ingeniero Experto en mantenimiento diésel |
 
-- Cada lección y cada pregunta indica su manual y su página. La página corresponde a la página del PDF, no a la numeración impresa.
-- Los videos son los enlaces oficiales de CCDET que aparecen en su guía.
-- El reporte incluye la **alineación con las 6 áreas del estándar de competencia**. Las áreas 4 (gestión financiera y CPK) y 6 (liderazgo) no se cubren con esta evaluación.
-
-## Módulos
-
+### Temario de los 9 módulos
 1. Seguridad en el mantenimiento preventivo
 2. Herramientas y equipo de diagnóstico
 3. Programa e intervalos de mantenimiento
@@ -264,44 +240,70 @@ En la pestaña **Prácticas** está **Elige la herramienta correcta**. Por sesi�
 8. Postratamiento: DEF, SCR y DPF
 9. Electrónica del motor y sistema de carga
 
-## Algoritmo (js/motor.js)
+*(Nota: El reporte PDF evalúa la alineación contra 4 de las 6 áreas del estándar de competencia; las áreas 4 de gestión financiera/CPK y 6 de liderazgo quedan fuera del alcance técnico de esta simulación).*
 
-**Bayesian Knowledge Tracing** por competencia, con valor inicial de 0.25. La seguridad declarada ajusta la evidencia, y el tema donde el técnico falla estando seguro (exceso de confianza) sube de prioridad. El orden y el nivel del curso (Intensivo, Estándar o Repaso rápido) se recalculan después de cada examen.
+---
 
-- Tamaño de los exámenes: `CONFIG`
-- Umbrales: `UMBRAL`
+## 13. Estructura del repositorio
 
-## Estructura
-
+```text
+HapticBusTrainer_v12/
+├── index.html                  # Interfaz principal de escritorio
+├── vr.html                     # Interfaz estereoscópica para visor VR móvil
+├── servidor_vr.py              # Servidor dual local (HTTP :8000 + HTTPS :8443)
+├── INICIAR_VR.bat              # Lanzador rápido para Windows
+├── INICIAR_VR.command          # Lanzador rápido para macOS
+├── README.md                   # Documentación técnica del proyecto
+├── vr_cert/                    # Certificados autofirmados para giroscopio/WebXR local
+│   ├── certificado.pem
+│   └── llave.pem
+├── css/
+│   └── estilos.css             # Estilos generales y tema visual Volvo Group
+├── img/                        # Logotipos, emblemas, favicon y miniaturas 3D
+├── js/
+│   ├── app.js                  # Controlador de vistas, navegación y pausa de exámenes
+│   ├── config.js               # Configuración de credenciales y voz de Deepgram
+│   ├── contenido.js            # Banco de 9 módulos, lecciones, preguntas y referencias
+│   ├── motor.js                # Algoritmo Bayesian Knowledge Tracing y perfiles demo
+│   ├── practica.js             # Escenarios prácticos paso a paso en taller
+│   ├── inspeccion3d.js         # Lógica de despiece del motor, fichas y gestos MediaPipe
+│   ├── motor_gl.js             # Renderizador WebGL y raycasting del motor
+│   ├── modelo_motor.js         # Malla 3D optimizada del motor diésel (~5 MB)
+│   ├── bus_contenido.js        # Definición de 9 secciones, guías y explosión del autobús
+│   ├── bus_gl.js               # Renderizador WebGL del autobús (normal y modo VR)
+│   ├── modelos_bus/            # Mallas 3D de alta calidad y variantes *_lod.js bajo demanda
+│   ├── herr3d.js               # Modelado 3D procedural de 16 herramientas
+│   ├── herramientas.js         # Práctica de selección de herramientas y catálogo
+│   ├── vr.js                   # Lógica de giroscopio y selección por mirada en el visor
+│   ├── vr_pc.js                # Sincronización de gestos hacia el visor y pantalla espejo
+│   ├── qr.js                   # Generador de código QR para enlazar el celular
+│   ├── guante.js               # Comunicación Web Serial y patrones hápticos
+│   ├── guante_vista.js         # Interfaz de prueba y calibración del guante
+│   ├── voz.js                  # Síntesis de voz (Deepgram WebSocket + respaldo navegador)
+│   ├── asistente.js            # Asistente manos libres (STT + búsqueda documental + comandos)
+│   └── reporte-pdf.js          # Generación de dictamen y reporte descargable en PDF
+├── arduino/
+│   └── Guante_VR/
+│       └── Guante_VR.ino       # Firmware Arduino (5 motores PWM + 2 sensores HC-SR04)
+├── conversion_modelo/          # Pipeline Python para optimizar mallas GLB/CAD a JS
+│   ├── LEEME.md                # Guía del flujo de conversión y reducción poligonal
+│   ├── convertir_bus.py        # Separación por zonas y exportación de secciones del autobús
+│   ├── convertir_bus2.py       # Exportación extendida con atributos PBR
+│   ├── convertir_textura.py    # Mapeo UV y extracción de textura para carrocería
+│   ├── reducir2.py             # Decimación QEM para generación de niveles de detalle (LOD)
+│   ├── ao_motor.py             # Cálculo de oclusión ambiental por vértice
+│   ├── preparar2.py            # Limpieza y normalización de geometría
+│   └── glb.py                  # Utilidades de lectura/escritura de formato glTF/GLB
+├── lib/
+│   └── pdf-lib.min.js          # Librería cliente para creación de PDF (Licencia MIT)
+└── manuales/                   # Documentación técnica oficial en PDF y DOCX
 ```
-index.html
-css/estilos.css
-js/contenido.js     Módulos, lecciones, preguntas y referencias  ← aquí se agrega contenido
-js/motor.js         BKT, curso personalizado, dictamen, perfiles de prueba
-js/practica.js      Módulo práctico (escenarios paso a paso)
-js/inspeccion3d.js  Explorador del motor 3D (armar/desarmar, fichas), gestos de la mano
-js/motor_gl.js      Visor WebGL del modelo realista
-js/bus_contenido.js Autobús: 9 secciones, componentes, guías de mantenimiento y armado
-js/bus_gl.js        Visor WebGL del autobús (vista completa y por sección)
-js/config.js        Llave y voz de Deepgram para la narración
-vr.html             Visor VR para el celular (estéreo, giroscopio)
-js/vr.js            Lógica del visor VR
-js/vr_pc.js         Modo VR del lado de la computadora (manos -> visor, espejo)
-js/qr.js            Código QR de la liga del visor
-servidor_vr.py      Servidor local (HTTP 8000 + HTTPS 8443) para PC y visor
-js/guante.js        Guante háptico: conexión con Arduino (Web Serial) y vibraciones
-js/guante_vista.js  Pantalla del guante (Selecciona figura, Vibración libre)
-arduino/Guante_VR/  Programa del Arduino (compatible con el original)
-js/voz.js           Narración en voz alta (Deepgram por WebSocket, con respaldo de la voz del navegador)
-js/asistente.js     Preguntas por voz manos libres: reconocimiento (Deepgram / navegador), respuestas desde las guías y comandos
-js/modelos_bus/     Modelos del autobús convertidos (se cargan bajo demanda)
-js/modelo_motor.js  Modelo realista convertido (engine.glb)
-js/herr3d.js        Modelos 3D de las herramientas y su animación
-js/herramientas.js  Selección de herramientas (pellizco / arrastre) y catálogo
-js/app.js           Interfaz (incluye pausa y reanudación de exámenes)
-js/reporte-pdf.js   Análisis y PDF
-lib/pdf-lib.min.js  Librería PDF (licencia MIT)
-manuales/           Guías oficiales
-```
 
-⚠ Las preguntas se redactaron a partir de los manuales. Antes de usarlas para certificar, hay que validarlas con un especialista. El manual de Volvo corresponde a VN/VHD (2003): para autobuses, conviene sumar el manual del modelo específico.
+---
+
+## 14. Historial de versiones
+
+- **v12:** Incorporación de identidad y logotipos de *HapticBus Trainer* junto al emblema Volvo; renderizado con textura UV real en la carrocería del autobús (`convertir_textura.py`) y ajuste de posición de las 9 filas de asientos dentro del habitáculo.
+- **v11:** Rediseño de interfaz alineado al sistema visual de Volvo Group (`Noto Sans`, paleta `#003057`, encabezado de dos niveles y mosaicos de portada).
+- **v10:** Integración del asistente manos libres por voz (*Pregúntale a HapticBus*) con reconocimiento en vivo Deepgram `nova-2`, búsqueda exacta sobre las guías y comandos de cámara/despiece.
+- **v8:** Integración completa de modo VR estereoscópico para celular (`servidor_vr.py`), sincronización con el firmware del guante háptico (`Guante_VR.ino`), zoom mediante proximidad de pellizco derecho y estabilización avanzada de puntero izquierdo con imán.
